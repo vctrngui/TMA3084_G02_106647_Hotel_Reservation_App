@@ -1,17 +1,32 @@
-# hotel_reservation_app
+# TMA3084_G02_106647_Hotel_Reservation_App
 
-A new Flutter project.
+[![CI](https://github.com/vctrngui/TMA3084_G02_106647_Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)](https://github.com/vctrngui/TMA3084_G02_106647_Hotel_Reservation_App/actions/workflows/ci.yml)
 
-## Getting Started
+A Flutter hotel reservation app for TMA3084 Software Engineering Laboratory (Lab 06, Lesson 08, Group G02).
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- Booking form with validation for guest name, phone number, check-in date and hotel policy
+- Guest count slider, room preference selector, breakfast switch and date picker
+- Room list with expandable room details
+- Minimalist blush pink and sage green theme with animations
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run the app
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter pub get
+flutter run
+```
+
+## Test
+
+```
+flutter analyze
+flutter test --coverage
+```
+
+GitHub Actions runs analyze and the tests on every push to `main`, checks that line coverage is at least 60%, and uploads the result as the `coverage-report` artifact.
+
+## Version
+
+Current release: `v0.2.0-prototype`
