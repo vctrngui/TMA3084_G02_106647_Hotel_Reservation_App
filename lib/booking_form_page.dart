@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
