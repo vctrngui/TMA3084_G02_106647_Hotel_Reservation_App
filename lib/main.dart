@@ -1,7 +1,15 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'package:material_ui/material_ui.dart';
 import 'booking_form_page.dart';
 
-void main() => runApp(const HotelApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const HotelApp());
+}
 
 /// Palette: blush pink + sage green, charcoal text.
 class AppColors {
