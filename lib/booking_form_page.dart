@@ -4,9 +4,12 @@ import 'main.dart' show AppColors;
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
+import 'reservation_service.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({super.key, this.reservations});
+
+  final ReservationService? reservations;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -47,7 +50,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+    Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -60,15 +63,41 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final guest = _nameController.text.trim();
     final checkInText =
         MaterialLocalizations.of(context).formatShortDate(_checkIn!);
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final service = widget.reservations;
+
+    if (service != null) {
+      try {
+        await service.save(
+          guestName: guest,
+          phone: _phoneController.text.trim(),
+          checkIn: _checkIn!,
+          guests: _guests.round(),
+          roomType: _room.name,
+          breakfast: _breakfast,
+        );
+      } catch (_) {
+        messenger.showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: AppColors.charcoal,
+            content: const Text('Could not save the booking. Try again.'),
+          ),
+        );
+        return;
+      }
+    }
+
+    if (!mounted) return;
+    messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.charcoal,
         content: Text('Booking saved for $guest'),
       ),
     );
-    Navigator.push(
-      context,
+    navigator.push(
       MaterialPageRoute<void>(
         builder: (_) => RoomListPage(
           preferred: _room,
