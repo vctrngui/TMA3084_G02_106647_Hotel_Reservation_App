@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'main.dart' show AppColors;
 import 'room_list_page.dart';
@@ -156,7 +157,16 @@ class _BookingFormPageState extends State<BookingFormPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Room')),
+            appBar: AppBar(
+        title: const Text('Book a Room'),
+        actions: [
+          IconButton(
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout),
+            onPressed: () => FirebaseAuth.instance.signOut(),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
