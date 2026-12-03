@@ -1,7 +1,10 @@
-﻿import 'package:firebase_auth/firebase_auth.dart';
+﻿import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'auth_page.dart';
 import 'booking_form_page.dart';
+import 'hotel_service.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -16,7 +19,10 @@ class AuthGate extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        if (snapshot.hasData) return const BookingFormPage();
+        if (snapshot.hasData) {
+          unawaited(HotelService().seedHotelsIfEmpty());
+          return const BookingFormPage();
+        }
         return const AuthPage();
       },
     );
