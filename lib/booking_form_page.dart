@@ -5,11 +5,14 @@ import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
 import 'reservation_service.dart';
+import 'ask_page.dart';
+import 'ai_service.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key, this.reservations});
+  const BookingFormPage({super.key, this.reservations, this.aiService});
 
   final ReservationService? reservations;
+  final AiService? aiService;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -189,6 +192,17 @@ class _BookingFormPageState extends State<BookingFormPage> {
             appBar: AppBar(
         title: const Text('Book a Room'),
         actions: [
+          if (widget.aiService != null)
+            IconButton(
+              tooltip: 'Ask the concierge',
+              icon: const Icon(Icons.support_agent),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => AskPage(service: widget.aiService!),
+                ),
+              ),
+            ),
           IconButton(
             tooltip: 'Log out',
             icon: const Icon(Icons.logout),

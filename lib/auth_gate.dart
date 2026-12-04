@@ -5,6 +5,7 @@ import 'auth_page.dart';
 import 'booking_form_page.dart';
 import 'hotel_service.dart';
 import 'reservation_service.dart';
+import 'firebase_ai_service.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -21,7 +22,10 @@ class AuthGate extends StatelessWidget {
         }
         if (snapshot.hasData) {
           unawaited(HotelService().seedHotelsIfEmpty());
-          return BookingFormPage(reservations: ReservationService());
+                    return BookingFormPage(
+            reservations: ReservationService(),
+            aiService: FirebaseAiService(),
+          );
         }
         return const AuthPage();
       },
