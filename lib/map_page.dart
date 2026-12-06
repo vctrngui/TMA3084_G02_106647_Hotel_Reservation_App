@@ -1,17 +1,26 @@
 ﻿import 'dart:async';
 
 import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'hotel.dart';
+import 'location_service.dart';
 import 'map_config.dart';
+import 'nearest_hotel.dart';
 
 const double kStartZoom = 15;
 
 class MapPage extends StatefulWidget {
-  const MapPage({super.key, required this.tileUrl, this.hotels});
+  const MapPage({
+    super.key,
+    required this.tileUrl,
+    this.hotels,
+    this.location,
+  });
 
   final String tileUrl;
   final Stream<List<Hotel>>? hotels;
+  final LocationService? location;
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -21,6 +30,8 @@ class _MapPageState extends State<MapPage> {
   final MapController _controller = MapController();
   StreamSubscription<List<Hotel>>? _sub;
   List<Hotel> _hotels = const [];
+  LatLng? _user;
+  bool _locating = false;
 
   @override
   void initState() {
@@ -43,17 +54,58 @@ class _MapPageState extends State<MapPage> {
     _controller.move(camera.center, camera.zoom + delta);
   }
 
+  void _say(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void _showHotel(Hotel hotel) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${hotel.name}, RM ${hotel.pricePerNight} per night'),
-      ),
+    _say('${hotel.name}, RM ${hotel.pricePerNight} per night');
+  }
+
+  String _problem(LocationStatus status) {
+    return switch (status) {
+      LocationStatus.denied =>
+        'Location permission denied. Allow location to find the nearest hotel.',
+      LocationStatus.deniedForever =>
+        'Location permission is blocked. Turn it on in the app settings.',
+      LocationStatus.serviceDisabled =>
+        'Location is turned off. Turn it on to find the nearest hotel.',
+      LocationStatus.ok ||
+      LocationStatus.failed =>
+        'Could not get your location. Try again.',
+    };
+  }
+
+  Future<void> _locate() async {
+    final service = widget.location;
+    if (service == null || _locating) return;
+    setState(() => _locating = true);
+    final result = await service.locate();
+    if (!mounted) return;
+    setState(() => _locating = false);
+
+    final position = result.position;
+    if (result.status != LocationStatus.ok || position == null) {
+      _say(_problem(result.status));
+      return;
+    }
+    setState(() => _user = position);
+    _controller.move(position, kStartZoom);
+    final nearest = findNearest(position, _hotels);
+    _say(
+      nearest == null
+          ? 'No hotels to compare yet.'
+          : 'Nearest hotel: ${nearest.hotel.name}, '
+              '${nearest.distanceText} away',
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final user = _user;
     final hotelMarkers = [
       for (final hotel in _hotels)
         Marker(
@@ -98,6 +150,20 @@ class _MapPageState extends State<MapPage> {
                     ),
                   ),
                   ...hotelMarkers,
+                  if (user != null)
+                    Marker(
+                      point: user,
+                      width: 48,
+                      height: 48,
+                      child: Tooltip(
+                        message: 'You are here',
+                        child: Icon(
+                          Icons.person_pin_circle,
+                          color: scheme.secondary,
+                          size: 38,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -123,6 +189,21 @@ class _MapPageState extends State<MapPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (widget.location != null) ...[
+                  FloatingActionButton.small(
+                    heroTag: null,
+                    tooltip: 'Locate me',
+                    onPressed: _locating ? null : _locate,
+                    child: _locating
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.gps_fixed),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 FloatingActionButton.small(
                   heroTag: null,
                   tooltip: 'Zoom in',

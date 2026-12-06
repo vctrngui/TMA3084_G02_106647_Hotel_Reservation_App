@@ -10,6 +10,7 @@ import 'ai_service.dart';
 import 'map_config.dart';
 import 'map_page.dart';
 import 'hotel_service.dart';
+import 'location_service.dart';
 
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({super.key, this.reservations, this.aiService});
@@ -204,6 +205,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 builder: (_) => MapPage(
                   tileUrl: kTileUrl,
                   hotels: HotelService().watchHotels(),
+                  location: GeolocatorService(),
                 ),
               ),
             ),
