@@ -1,6 +1,16 @@
 ﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:hotel_reservation_app/hotel.dart';
 import 'package:hotel_reservation_app/map_page.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+
+const _hotel = Hotel(
+  id: 'h1',
+  name: 'Test Hotel',
+  city: 'Kota Samarahan',
+  pricePerNight: 120,
+  position: LatLng(1.4690, 110.4295),
+);
 
 void main() {
   testWidgets('shows the three map buttons with tooltips', (tester) async {
@@ -28,5 +38,27 @@ void main() {
     await tester.pump();
 
     expect(find.byTooltip('Zoom in'), findsOneWidget);
+  });
+
+  testWidgets('draws a marker for each hotel', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: MapPage(tileUrl: '', hotels: Stream.value(const [_hotel])),
+    ));
+    await tester.pump();
+
+    expect(find.byTooltip('Test Hotel'), findsOneWidget);
+  });
+
+  testWidgets('tapping a hotel marker shows its name and price',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: MapPage(tileUrl: '', hotels: Stream.value(const [_hotel])),
+    ));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Test Hotel'));
+    await tester.pump();
+
+    expect(find.text('Test Hotel, RM 120 per night'), findsOneWidget);
   });
 }

@@ -1,11 +1,17 @@
-﻿import 'package:flutter_map/flutter_map.dart';
+﻿import 'dart:async';
+
+import 'package:flutter_map/flutter_map.dart';
 import 'package:material_ui/material_ui.dart';
+import 'hotel.dart';
 import 'map_config.dart';
 
+const double kStartZoom = 15;
+
 class MapPage extends StatefulWidget {
-  const MapPage({super.key, required this.tileUrl});
+  const MapPage({super.key, required this.tileUrl, this.hotels});
 
   final String tileUrl;
+  final Stream<List<Hotel>>? hotels;
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -13,28 +19,67 @@ class MapPage extends StatefulWidget {
 
 class _MapPageState extends State<MapPage> {
   final MapController _controller = MapController();
+  StreamSubscription<List<Hotel>>? _sub;
+  List<Hotel> _hotels = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = widget.hotels?.listen((list) {
+      if (!mounted) return;
+      setState(() => _hotels = list);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
 
   void _zoom(double delta) {
     final camera = _controller.camera;
     _controller.move(camera.center, camera.zoom + delta);
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void _showHotel(Hotel hotel) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${hotel.name}, RM ${hotel.pricePerNight} per night'),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final hotelMarkers = [
+      for (final hotel in _hotels)
+        Marker(
+          point: hotel.position,
+          width: 44,
+          height: 44,
+          child: Tooltip(
+            message: hotel.name,
+            child: GestureDetector(
+              onTap: () => _showHotel(hotel),
+              child: Icon(Icons.hotel, color: scheme.tertiary, size: 32),
+            ),
+          ),
+        ),
+    ];
+
     return Scaffold(
       appBar: AppBar(title: const Text('Hotels near FCSIT')),
       body: Stack(
         children: [
           FlutterMap(
             mapController: _controller,
-            options: const MapOptions(initialCenter: kFcsit, initialZoom: 16),
+            options: const MapOptions(
+              initialCenter: kFcsit,
+              initialZoom: kStartZoom,
+            ),
             children: [
               if (widget.tileUrl.isNotEmpty)
                 TileLayer(
@@ -52,6 +97,7 @@ class _MapPageState extends State<MapPage> {
                       child: Icon(Icons.school, color: scheme.primary, size: 36),
                     ),
                   ),
+                  ...hotelMarkers,
                 ],
               ),
             ],
@@ -94,7 +140,7 @@ class _MapPageState extends State<MapPage> {
                 FloatingActionButton.small(
                   heroTag: null,
                   tooltip: 'Center on FCSIT',
-                  onPressed: () => _controller.move(kFcsit, 16),
+                  onPressed: () => _controller.move(kFcsit, kStartZoom),
                   child: const Icon(Icons.my_location),
                 ),
               ],

@@ -1,4 +1,5 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'hotel.dart';
 
 class HotelService {
   HotelService({FirebaseFirestore? firestore})
@@ -62,5 +63,15 @@ class HotelService {
     } catch (_) {
       _seeded = false; // try again next time
     }
+  }
+
+  /// Live list of hotels that have a valid latitude and longitude.
+  Stream<List<Hotel>> watchHotels() {
+    return _db.collection('hotels').snapshots().map(
+          (snapshot) => snapshot.docs
+              .map((doc) => Hotel.fromMap(doc.id, doc.data()))
+              .whereType<Hotel>()
+              .toList(),
+        );
   }
 }

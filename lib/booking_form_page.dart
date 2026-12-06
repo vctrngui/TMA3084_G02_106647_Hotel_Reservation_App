@@ -9,6 +9,7 @@ import 'ask_page.dart';
 import 'ai_service.dart';
 import 'map_config.dart';
 import 'map_page.dart';
+import 'hotel_service.dart';
 
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({super.key, this.reservations, this.aiService});
@@ -200,11 +201,14 @@ class _BookingFormPageState extends State<BookingFormPage> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => const MapPage(tileUrl: kTileUrl),
+                builder: (_) => MapPage(
+                  tileUrl: kTileUrl,
+                  hotels: HotelService().watchHotels(),
+                ),
               ),
             ),
           ),
-          
+
           if (widget.aiService != null)
             IconButton(
               tooltip: 'Ask the concierge',
