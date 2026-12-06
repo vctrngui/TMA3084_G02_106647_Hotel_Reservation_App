@@ -7,6 +7,8 @@ import 'validators.dart';
 import 'reservation_service.dart';
 import 'ask_page.dart';
 import 'ai_service.dart';
+import 'map_config.dart';
+import 'map_page.dart';
 
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({super.key, this.reservations, this.aiService});
@@ -192,6 +194,17 @@ class _BookingFormPageState extends State<BookingFormPage> {
             appBar: AppBar(
         title: const Text('Book a Room'),
         actions: [
+                    IconButton(
+            tooltip: 'Hotel map',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const MapPage(tileUrl: kTileUrl),
+              ),
+            ),
+          ),
+          
           if (widget.aiService != null)
             IconButton(
               tooltip: 'Ask the concierge',
