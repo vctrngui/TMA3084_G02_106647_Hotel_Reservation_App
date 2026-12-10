@@ -12,6 +12,14 @@ const _hotel = Hotel(
   position: LatLng(1.4690, 110.4295),
 );
 
+const _noPriceHotel = Hotel(
+  id: 'h2',
+  name: 'Test Hotel',
+  city: 'Kota Samarahan',
+  pricePerNight: 0,
+  position: LatLng(1.4690, 110.4295),
+);
+
 void main() {
   testWidgets('shows the three map buttons with tooltips', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: MapPage(tileUrl: '')));
@@ -60,5 +68,19 @@ void main() {
     await tester.pump();
 
     expect(find.text('Test Hotel, RM 120 per night'), findsOneWidget);
+  });
+
+  testWidgets('tapping a hotel with no price says price not available',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: MapPage(tileUrl: '', hotels: Stream.value(const [_noPriceHotel])),
+    ));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Test Hotel'));
+    await tester.pump();
+
+    expect(find.text('Test Hotel, price not available'), findsOneWidget);
+    expect(find.textContaining('RM 0'), findsNothing);
   });
 }

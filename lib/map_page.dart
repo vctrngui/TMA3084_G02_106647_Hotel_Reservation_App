@@ -60,8 +60,13 @@ class _MapPageState extends State<MapPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _showHotel(Hotel hotel) {
-    _say('${hotel.name}, RM ${hotel.pricePerNight} per night');
+      void _showHotel(Hotel hotel) {
+    final price = hotel.pricePerNight;
+    _say(
+      price > 0
+          ? '${hotel.name}, RM $price per night'
+          : '${hotel.name}, price not available',
+    );
   }
 
   String _problem(LocationStatus status) {
