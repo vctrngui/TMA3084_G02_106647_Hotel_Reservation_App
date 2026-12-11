@@ -22,6 +22,7 @@ class _AskPageState extends State<AskPage> {
   final _question = TextEditingController();
 
   bool _loading = false;
+  bool _waitingToRetry = false;
   String? _answer;
   String? _error;
 
@@ -38,14 +39,20 @@ class _AskPageState extends State<AskPage> {
     return null;
   }
 
-  Future<void> _ask() async {
+  Future<void> _ask({bool retry = false}) async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
       _loading = true;
+      _waitingToRetry = retry;
       _answer = null;
       _error = null;
     });
     try {
+      if (retry) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        if (!mounted) return;
+        setState(() => _waitingToRetry = false);
+      }
       final text = await widget.service.ask(buildPrompt(_question.text.trim()));
       if (!mounted) return;
       setState(() => _answer = text);
@@ -56,7 +63,12 @@ class _AskPageState extends State<AskPage> {
       if (!mounted) return;
       setState(() => _error = 'Something went wrong. Try again.');
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _waitingToRetry = false;
+        });
+      }
     }
   }
 
@@ -107,7 +119,7 @@ class _AskPageState extends State<AskPage> {
               ],
               if (_loading) ...[
                 const SizedBox(height: 16),
-                const Text('Thinking...'),
+                Text(_waitingToRetry ? 'Retrying shortly...' : 'Thinking...'),
               ],
               if (_error != null) ...[
                 const SizedBox(height: 16),
@@ -115,7 +127,7 @@ class _AskPageState extends State<AskPage> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton(
-                    onPressed: _loading ? null : _ask,
+                    onPressed: _loading ? null : () => _ask(retry: true),
                     child: const Text('Try again'),
                   ),
                 ),

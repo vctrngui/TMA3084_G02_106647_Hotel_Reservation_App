@@ -30,11 +30,12 @@ class PendingAiService implements AiService {
 }
 
 class RetryAiService implements AiService {
-  int _calls = 0;
+  int calls = 0;
 
   @override
   Future<String> ask(String prompt) async {
-    if (_calls++ == 0) throw AiException('Timed out.');
+    calls++;
+    if (calls == 1) throw AiException('Timed out.');
     return 'Here is the answer.';
   }
 }
@@ -106,11 +107,23 @@ void main() {
   });
 
   testWidgets('retry sends the question again after an error', (tester) async {
-    await ask(tester, RetryAiService(), 'Where can I walk?');
+    final service = RetryAiService();
+    await ask(tester, service, 'Where can I walk?');
+    expect(service.calls, 1);
 
     await tester.tap(find.text('Try again'));
+    await tester.pump();
+
+    expect(find.text('Retrying shortly...'), findsOneWidget);
+    expect(service.calls, 1);
+
+    await tester.pump(const Duration(milliseconds: 999));
+    expect(service.calls, 1);
+
+    await tester.pump(const Duration(milliseconds: 1));
     await tester.pumpAndSettle();
 
+    expect(service.calls, 2);
     expect(find.text('Here is the answer.'), findsOneWidget);
   });
 
