@@ -13,10 +13,22 @@ A Flutter hotel reservation app for TMA3084 Software Engineering Laboratory (Lab
 
 ## Run the app
 
+In VS Code, launch the `hotel_reservation_app` configuration. Or run:
+
 ```
 flutter pub get
-flutter run
+flutter run -d chrome
 ```
+
+The map uses OpenStreetMap tiles and needs an internet connection, but no
+MapTiler key. The map displays OpenStreetMap attribution.
+
+For local web development, Firebase App Check uses its web debug provider.
+On the first run, copy the debug token printed in the browser developer console
+and register it under **Firebase Console → App Check → Apps → Manage debug
+tokens**. Reload the app after registering it. For a production web build,
+provide the reCAPTCHA site key configured for the web app with
+`--dart-define=APP_CHECK_RECAPTCHA_SITE_KEY=<site-key>`.
 
 ## Test
 

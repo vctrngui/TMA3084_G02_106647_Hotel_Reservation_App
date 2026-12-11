@@ -1,4 +1,5 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'ai_service.dart';
 
 String buildPrompt(String question) {
@@ -86,16 +87,38 @@ class _AskPageState extends State<AskPage> {
               FilledButton(
                 onPressed: _loading ? null : _ask,
                 child: _loading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                    ? const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          SizedBox(width: 8),
+                          Text('Asking...'),
+                        ],
                       )
                     : const Text('Ask'),
               ),
+              if (!_loading && _answer == null && _error == null) ...[
+                const SizedBox(height: 16),
+                const Text('Ask a question to begin.'),
+              ],
+              if (_loading) ...[
+                const SizedBox(height: 16),
+                const Text('Thinking...'),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 16),
                 Text(_error!, style: TextStyle(color: errorColor)),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: _loading ? null : _ask,
+                    child: const Text('Try again'),
+                  ),
+                ),
               ],
               if (_answer != null) ...[
                 const SizedBox(height: 16),

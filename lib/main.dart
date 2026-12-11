@@ -3,18 +3,33 @@ import 'firebase_options.dart';
 import 'package:material_ui/material_ui.dart';
 import 'auth_gate.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
+
+const _appCheckRecaptchaSiteKey = String.fromEnvironment(
+  'APP_CHECK_RECAPTCHA_SITE_KEY',
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-    if (!kIsWeb) {
-    await FirebaseAppCheck.instance.activate(
-      providerAndroid: const AndroidDebugProvider(),
+  if (kIsWeb && !kDebugMode && _appCheckRecaptchaSiteKey.isEmpty) {
+    throw StateError(
+      'Set APP_CHECK_RECAPTCHA_SITE_KEY when building the web app.',
     );
   }
+  await FirebaseAppCheck.instance.activate(
+    providerWeb: kDebugMode
+        ? WebDebugProvider()
+        : ReCaptchaV3Provider(_appCheckRecaptchaSiteKey),
+    providerAndroid: kDebugMode
+        ? const AndroidDebugProvider()
+        : const AndroidPlayIntegrityProvider(),
+    providerApple: kDebugMode
+        ? const AppleDebugProvider()
+        : const AppleDeviceCheckProvider(),
+  );
   runApp(const HotelApp());
 }
 
@@ -79,4 +94,3 @@ class HotelApp extends StatelessWidget {
     );
   }
 }
-

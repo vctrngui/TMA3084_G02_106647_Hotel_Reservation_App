@@ -4,8 +4,7 @@
     {
       "name": "hotel_reservation_app",
       "request": "launch",
-      "type": "dart",
-      "args": ["--dart-define-from-file=secrets.json"]
+      "type": "dart"
     }
   ]
 }

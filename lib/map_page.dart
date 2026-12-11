@@ -1,8 +1,10 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import 'hotel.dart';
 import 'location_service.dart';
 import 'map_config.dart';
@@ -11,12 +13,7 @@ import 'nearest_hotel.dart';
 const double kStartZoom = 15;
 
 class MapPage extends StatefulWidget {
-  const MapPage({
-    super.key,
-    required this.tileUrl,
-    this.hotels,
-    this.location,
-  });
+  const MapPage({super.key, required this.tileUrl, this.hotels, this.location});
 
   final String tileUrl;
   final Stream<List<Hotel>>? hotels;
@@ -60,7 +57,7 @@ class _MapPageState extends State<MapPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-      void _showHotel(Hotel hotel) {
+  void _showHotel(Hotel hotel) {
     final price = hotel.pricePerNight;
     _say(
       price > 0
@@ -78,8 +75,7 @@ class _MapPageState extends State<MapPage> {
       LocationStatus.serviceDisabled =>
         'Location is turned off. Turn it on to find the nearest hotel.',
       LocationStatus.ok ||
-      LocationStatus.failed =>
-        'Could not get your location. Try again.',
+      LocationStatus.failed => 'Could not get your location. Try again.',
     };
   }
 
@@ -103,7 +99,7 @@ class _MapPageState extends State<MapPage> {
       nearest == null
           ? 'No hotels to compare yet.'
           : 'Nearest hotel: ${nearest.hotel.name}, '
-              '${nearest.distanceText} away',
+                '${nearest.distanceText} away',
     );
   }
 
@@ -136,12 +132,15 @@ class _MapPageState extends State<MapPage> {
             options: const MapOptions(
               initialCenter: kFcsit,
               initialZoom: kStartZoom,
+              minZoom: 10,
+              maxZoom: 20,
             ),
             children: [
               if (widget.tileUrl.isNotEmpty)
                 TileLayer(
                   urlTemplate: widget.tileUrl,
                   userAgentPackageName: 'com.example.hotel_reservation_app',
+                  maxNativeZoom: 19,
                 ),
               MarkerLayer(
                 markers: [
@@ -151,7 +150,11 @@ class _MapPageState extends State<MapPage> {
                     height: 48,
                     child: Tooltip(
                       message: 'FCSIT, UNIMAS',
-                      child: Icon(Icons.school, color: scheme.primary, size: 36),
+                      child: Icon(
+                        Icons.school,
+                        color: scheme.primary,
+                        size: 36,
+                      ),
                     ),
                   ),
                   ...hotelMarkers,
@@ -171,23 +174,15 @@ class _MapPageState extends State<MapPage> {
                     ),
                 ],
               ),
-            ],
-          ),
-          if (widget.tileUrl.isEmpty)
-            Positioned(
-              top: 12,
-              left: 12,
-              right: 12,
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    'Map tiles are off. Run with MAPTILER_KEY to see the map.',
-                    style: TextStyle(color: scheme.error),
-                  ),
+              SimpleAttributionLayer.singleLink(
+                text: '© OpenStreetMap contributors',
+                alignment: Alignment.bottomLeft,
+                onTap: () => launchUrl(
+                  Uri.parse('https://www.openstreetmap.org/copyright'),
                 ),
               ),
-            ),
+            ],
+          ),
           Positioned(
             right: 16,
             bottom: 24,
@@ -221,6 +216,16 @@ class _MapPageState extends State<MapPage> {
                   tooltip: 'Zoom out',
                   onPressed: () => _zoom(-1),
                   child: const Icon(Icons.remove),
+                ),
+                const SizedBox(height: 8),
+                FloatingActionButton.small(
+                  heroTag: null,
+                  tooltip: 'Rotate map',
+                  onPressed: () {
+                    final camera = _controller.camera;
+                    _controller.rotate(camera.rotation + 45);
+                  },
+                  child: const Icon(Icons.rotate_right),
                 ),
                 const SizedBox(height: 8),
                 FloatingActionButton.small(
