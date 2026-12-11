@@ -1,5 +1,6 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:hotel_reservation_app/hotel.dart';
+import 'package:hotel_reservation_app/map_config.dart';
 import 'package:hotel_reservation_app/map_page.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,18 +22,23 @@ const _noPriceHotel = Hotel(
 );
 
 void main() {
-  testWidgets('shows the three map buttons with tooltips', (tester) async {
+  testWidgets('shows the map controls with tooltips', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: MapPage(tileUrl: '')));
 
     expect(find.byTooltip('Zoom in'), findsOneWidget);
     expect(find.byTooltip('Zoom out'), findsOneWidget);
+    expect(find.byTooltip('Rotate map'), findsOneWidget);
     expect(find.byTooltip('Center on FCSIT'), findsOneWidget);
   });
 
-  testWidgets('shows a note when there is no map key', (tester) async {
+  test('uses OpenStreetMap tiles without an API key', () {
+    expect(kTileUrl, 'https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+  });
+
+  testWidgets('shows OpenStreetMap attribution', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: MapPage(tileUrl: '')));
 
-    expect(find.textContaining('Map tiles are off'), findsOneWidget);
+    expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
   });
 
   testWidgets('map buttons can be tapped', (tester) async {
@@ -42,6 +48,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.byTooltip('Zoom out'));
     await tester.pump();
+    await tester.tap(find.byTooltip('Rotate map'));
+    await tester.pump();
     await tester.tap(find.byTooltip('Center on FCSIT'));
     await tester.pump();
 
@@ -49,19 +57,24 @@ void main() {
   });
 
   testWidgets('draws a marker for each hotel', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: MapPage(tileUrl: '', hotels: Stream.value(const [_hotel])),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MapPage(tileUrl: '', hotels: Stream.value(const [_hotel])),
+      ),
+    );
     await tester.pump();
 
     expect(find.byTooltip('Test Hotel'), findsOneWidget);
   });
 
-  testWidgets('tapping a hotel marker shows its name and price',
-      (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: MapPage(tileUrl: '', hotels: Stream.value(const [_hotel])),
-    ));
+  testWidgets('tapping a hotel marker shows its name and price', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MapPage(tileUrl: '', hotels: Stream.value(const [_hotel])),
+      ),
+    );
     await tester.pump();
 
     await tester.tap(find.byTooltip('Test Hotel'));
@@ -70,11 +83,14 @@ void main() {
     expect(find.text('Test Hotel, RM 120 per night'), findsOneWidget);
   });
 
-  testWidgets('tapping a hotel with no price says price not available',
-      (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: MapPage(tileUrl: '', hotels: Stream.value(const [_noPriceHotel])),
-    ));
+  testWidgets('tapping a hotel with no price says price not available', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MapPage(tileUrl: '', hotels: Stream.value(const [_noPriceHotel])),
+      ),
+    );
     await tester.pump();
 
     await tester.tap(find.byTooltip('Test Hotel'));
