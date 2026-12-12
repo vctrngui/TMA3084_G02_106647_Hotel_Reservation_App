@@ -27,8 +27,30 @@ class _RoomListPageState extends State<RoomListPage> {
     _rooms = buildRooms(widget.preferred);
   }
 
+  String? _capacityWarning() {
+    final int capacity;
+    final String roomLabel;
+    switch (widget.preferred) {
+      case RoomPreference.single:
+        capacity = 1;
+        roomLabel = 'Single Room';
+      case RoomPreference.double:
+        capacity = 2;
+        roomLabel = 'Double Room';
+      case RoomPreference.family:
+        capacity = 4;
+        roomLabel = 'Family Room';
+    }
+    if (widget.guests <= capacity) {
+      return null;
+    }
+    final guestWord = capacity == 1 ? 'guest' : 'guests';
+    return '$roomLabel fits $capacity $guestWord';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final warning = _capacityWarning();
     return Scaffold(
       appBar: AppBar(title: const Text('Choose Your Room')),
       body: SingleChildScrollView(
@@ -70,6 +92,10 @@ class _RoomListPageState extends State<RoomListPage> {
                   ],
                 ),
               ),
+              if (warning != null) ...[
+                const SizedBox(height: 8),
+                Text(warning),
+              ],
               const SizedBox(height: 16),
               ExpansionPanelList(
                 elevation: 0,
